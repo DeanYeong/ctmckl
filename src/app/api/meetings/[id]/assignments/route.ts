@@ -4,6 +4,7 @@ import { getSupabaseServerClient } from "@/lib/supabase";
 interface IncomingAssignment {
   role_id: string;
   member_id: string | null;
+  external_member_id?: string | null;
   speech_title?: string | null;
   project_name?: string | null;
 }
@@ -29,11 +30,12 @@ export async function POST(
     return NextResponse.json({ error: deleteError.message }, { status: 500 });
 
   const rows = assignments
-    .filter((a) => a.member_id) // skip unfilled roles
+    .filter((a) => a.member_id || a.external_member_id) // skip unfilled roles
     .map((a) => ({
       meeting_id: id,
       role_id: a.role_id,
-      member_id: a.member_id,
+      member_id: a.member_id || null,
+      external_member_id: a.external_member_id || null,
       speech_title: a.speech_title || null,
       project_name: a.project_name || null,
       is_confirmed: true,

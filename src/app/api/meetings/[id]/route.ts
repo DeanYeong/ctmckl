@@ -18,7 +18,7 @@ export async function GET(
 
   const { data: assignments, error: assignmentsError } = await supabase
     .from("role_assignments")
-    .select("*, roles(name, sort_order), members(name)")
+    .select("*, roles(name, sort_order), members(name), external_members(name)")
     .eq("meeting_id", id);
   if (assignmentsError)
     return NextResponse.json({ error: assignmentsError.message }, { status: 500 });
@@ -29,6 +29,7 @@ export async function GET(
       meeting_id: a.meeting_id,
       role_id: a.role_id,
       member_id: a.member_id,
+      external_member_id: a.external_member_id,
       speech_title: a.speech_title,
       project_name: a.project_name,
       is_confirmed: a.is_confirmed,
@@ -36,6 +37,7 @@ export async function GET(
       created_at: a.created_at,
       role_name: a.roles?.name,
       member_name: a.members?.name,
+      external_member_name: a.external_members?.name,
       sort_order: a.roles?.sort_order ?? 99,
     }))
     .sort((a, b) => a.sort_order - b.sort_order);

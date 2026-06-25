@@ -25,6 +25,11 @@ export async function POST(req: NextRequest) {
       pathways_path: body.pathways_path || null,
       pathways_level: body.pathways_level || null,
       current_project: body.current_project || null,
+      pathways_path_2: body.pathways_path_2 || null,
+      pathways_level_2: body.pathways_level_2 || null,
+      join_date: body.join_date || null,
+      is_inducted: body.is_inducted ?? false,
+      mentor: body.mentor || null,
       is_active: body.is_active ?? true,
       notes: body.notes || null,
     })

@@ -17,6 +17,11 @@ export async function PATCH(
     "pathways_path",
     "pathways_level",
     "current_project",
+    "pathways_path_2",
+    "pathways_level_2",
+    "join_date",
+    "is_inducted",
+    "mentor",
     "is_active",
     "notes",
   ]) {

@@ -3,14 +3,28 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import type { Meeting, Member, Role, RoleAssignment, ChecklistItem } from "@/lib/types";
+import type {
+  Meeting,
+  Member,
+  ExternalMember,
+  Role,
+  RoleAssignment,
+  ChecklistItem,
+} from "@/lib/types";
 
 interface AssignmentRow {
   role_id: string;
   role_name: string;
-  member_id: string | null;
+  // "" = unassigned, "m:<id>" = club member, "x:<id>" = external member
+  assignee: string;
   speech_title: string;
   project_name: string;
+}
+
+function assigneeValue(a?: RoleAssignment): string {
+  if (a?.member_id) return `m:${a.member_id}`;
+  if (a?.external_member_id) return `x:${a.external_member_id}`;
+  return "";
 }
 
 export default function MeetingDetailPage() {
@@ -21,6 +35,7 @@ export default function MeetingDetailPage() {
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
+  const [externalMembers, setExternalMembers] = useState<ExternalMember[]>([]);
   const [rows, setRows] = useState<AssignmentRow[]>([]);
   const [unavailable, setUnavailable] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -30,10 +45,11 @@ export default function MeetingDetailPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [meetingRes, rolesRes, membersRes] = await Promise.all([
+    const [meetingRes, rolesRes, membersRes, externalRes] = await Promise.all([
       fetch(`/api/meetings/${meetingId}`),
       fetch("/api/roles"),
       fetch("/api/members"),
+      fetch("/api/external-members"),
     ]);
 
     if (!meetingRes.ok) {
@@ -45,6 +61,7 @@ export default function MeetingDetailPage() {
     const meetingData = await meetingRes.json();
     const rolesData = await rolesRes.json();
     const membersData = await membersRes.json();
+    const externalData = await externalRes.json();
 
     const roleList: Role[] = rolesData.roles || [];
     const assignments: RoleAssignment[] = meetingData.assignments || [];
@@ -54,7 +71,7 @@ export default function MeetingDetailPage() {
       return {
         role_id: r.id,
         role_name: r.name,
-        member_id: existing?.member_id ?? null,
+        assignee: assigneeValue(existing),
         speech_title: existing?.speech_title ?? "",
         project_name: existing?.project_name ?? "",
       };
@@ -63,6 +80,7 @@ export default function MeetingDetailPage() {
     setMeeting(meetingData.meeting);
     setRoles(roleList);
     setMembers(membersData.members || []);
+    setExternalMembers(externalData.external_members || []);
     setRows(builtRows);
     setLoading(false);
   }, [meetingId]);
@@ -95,10 +113,10 @@ export default function MeetingDetailPage() {
     const suggestions = data.suggestions || [];
     setRows((prev) =>
       prev.map((r) => {
-        if (r.member_id) return r; // don't overwrite a manual pick
+        if (r.assignee) return r; // don't overwrite a manual pick
         const s = suggestions.find((s: { role_id: string }) => s.role_id === r.role_id);
         return s && s.suggested_member_id
-          ? { ...r, member_id: s.suggested_member_id }
+          ? { ...r, assignee: `m:${s.suggested_member_id}` }
           : r;
       })
     );
@@ -111,12 +129,16 @@ export default function MeetingDetailPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        assignments: rows.map((r) => ({
-          role_id: r.role_id,
-          member_id: r.member_id,
-          speech_title: r.speech_title || null,
-          project_name: r.project_name || null,
-        })),
+        assignments: rows.map((r) => {
+          const [kind, refId] = r.assignee ? r.assignee.split(":") : ["", ""];
+          return {
+            role_id: r.role_id,
+            member_id: kind === "m" ? refId : null,
+            external_member_id: kind === "x" ? refId : null,
+            speech_title: r.speech_title || null,
+            project_name: r.project_name || null,
+          };
+        }),
       }),
     });
     setSaving(false);
@@ -245,22 +267,34 @@ export default function MeetingDetailPage() {
               </div>
               <select
                 className="input"
-                value={row.member_id || ""}
+                value={row.assignee}
                 onChange={(e) =>
-                  updateRow(row.role_id, { member_id: e.target.value || null })
+                  updateRow(row.role_id, { assignee: e.target.value })
                 }
               >
                 <option value="">— Unassigned —</option>
-                {activeMembers.map((m) => (
-                  <option
-                    key={m.id}
-                    value={m.id}
-                    disabled={unavailable.has(m.id)}
-                  >
-                    {m.name}
-                    {unavailable.has(m.id) ? " (unavailable)" : ""}
-                  </option>
-                ))}
+                <optgroup label="Club members">
+                  {activeMembers.map((m) => (
+                    <option
+                      key={m.id}
+                      value={`m:${m.id}`}
+                      disabled={unavailable.has(m.id)}
+                    >
+                      {m.name}
+                      {unavailable.has(m.id) ? " (unavailable)" : ""}
+                    </option>
+                  ))}
+                </optgroup>
+                {externalMembers.length > 0 && (
+                  <optgroup label="External / guest role players">
+                    {externalMembers.map((m) => (
+                      <option key={m.id} value={`x:${m.id}`}>
+                        {m.name}
+                        {m.club_name ? ` (${m.club_name})` : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
               <input
                 className="input"

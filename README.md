@@ -4,6 +4,12 @@ A small web app for running Toastmasters club meetings end to end: schedule meet
 
 Stack: Next.js (App Router) + Supabase (Postgres) + Vercel hosting.
 
+## Already have this app running?
+
+If you previously ran `supabase/schema.sql` and your app is already live, do **not** run `schema.sql` again — it won't remove your data, but it's meant for a brand-new project. Instead, open your existing Supabase project's **SQL Editor**, paste in the entire contents of `supabase/migration_001.sql`, and click **Run**. This safely updates your existing database in place (adds the new member fields, the external-members feature, Speaker 1-4 / Evaluator 1-4, Table Topics Evaluator, and removes Listener/Vote Counter) without losing any data already entered. It's safe to run more than once.
+
+After running the migration, redeploy on Vercel (Deployments tab → ⋯ → Redeploy) so the updated code goes live, then skip straight to step 4 below.
+
 ## One-time setup checklist
 
 Do these in order. Total time: roughly 15-20 minutes.
@@ -49,9 +55,10 @@ Do these in order. Total time: roughly 15-20 minutes.
 ### 4. Add your members and start scheduling
 
 1. Open the deployed URL, log in with the shared password.
-2. Go to **Members** and add your roster (name, email, Pathways path/level, current project).
-3. Go to **Meetings**, create your next meeting, and use **Auto-suggest roles** to fill the agenda based on who hasn't done a role recently. Adjust manually as needed, then **Save agenda**.
-4. Use **Print agenda** on meeting day for a clean printable/PDF version.
+2. Go to **Members** and add your roster (name, email, Pathways path/level, join date, induction status, mentor, and a second Pathways path if applicable — all optional except name).
+3. Go to **External members** to add Toastmasters from other clubs who occasionally fill a role at your meetings (e.g. a visiting evaluator). They'll show up as a separate group in the role-assignment dropdown.
+4. Go to **Meetings**, create your next meeting, and use **Auto-suggest roles** to fill the agenda based on who hasn't done a role recently. Adjust manually as needed, then **Save agenda**.
+5. Use **Print agenda** on meeting day for a clean printable/PDF version.
 
 ## Changing the password later
 

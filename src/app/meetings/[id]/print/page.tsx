@@ -9,10 +9,12 @@ interface ShapedAssignment {
   id: string;
   role_id: string;
   member_id: string | null;
+  external_member_id: string | null;
   speech_title: string | null;
   project_name: string | null;
   role_name?: string;
   member_name?: string;
+  external_member_name?: string;
   sort_order: number;
 }
 
@@ -34,7 +36,7 @@ export default async function PrintAgendaPage({
 
   const { data: assignments } = await supabase
     .from("role_assignments")
-    .select("*, roles(name, sort_order), members(name)")
+    .select("*, roles(name, sort_order), members(name), external_members(name)")
     .eq("meeting_id", id);
 
   const rows: ShapedAssignment[] = (assignments || [])
@@ -42,10 +44,12 @@ export default async function PrintAgendaPage({
       id: a.id,
       role_id: a.role_id,
       member_id: a.member_id,
+      external_member_id: a.external_member_id,
       speech_title: a.speech_title,
       project_name: a.project_name,
       role_name: a.roles?.name,
       member_name: a.members?.name,
+      external_member_name: a.external_members?.name,
       sort_order: a.roles?.sort_order ?? 99,
     }))
     .sort((a, b) => a.sort_order - b.sort_order);
@@ -97,7 +101,10 @@ export default async function PrintAgendaPage({
                     {r.role_name}
                   </td>
                   <td className="py-2 pr-2 text-slate-700">
-                    {r.member_name || "—"}
+                    {r.member_name ||
+                      (r.external_member_name
+                        ? `${r.external_member_name} (guest)`
+                        : "—")}
                   </td>
                   <td className="py-2 text-slate-600">{r.speech_title || ""}</td>
                 </tr>

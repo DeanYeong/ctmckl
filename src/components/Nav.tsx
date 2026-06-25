@@ -7,6 +7,7 @@ const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/meetings", label: "Meetings" },
   { href: "/members", label: "Members" },
+  { href: "/external-members", label: "External members" },
 ];
 
 export default function Nav() {

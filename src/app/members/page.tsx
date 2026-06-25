@@ -10,6 +10,11 @@ const emptyForm = {
   pathways_path: "",
   pathways_level: "",
   current_project: "",
+  pathways_path_2: "",
+  pathways_level_2: "",
+  join_date: "",
+  is_inducted: false,
+  mentor: "",
   is_active: true,
   notes: "",
 };
@@ -50,6 +55,11 @@ export default function MembersPage() {
       pathways_path: m.pathways_path || "",
       pathways_level: m.pathways_level?.toString() || "",
       current_project: m.current_project || "",
+      pathways_path_2: m.pathways_path_2 || "",
+      pathways_level_2: m.pathways_level_2?.toString() || "",
+      join_date: m.join_date || "",
+      is_inducted: m.is_inducted,
+      mentor: m.mentor || "",
       is_active: m.is_active,
       notes: m.notes || "",
     });
@@ -73,6 +83,11 @@ export default function MembersPage() {
       pathways_path: form.pathways_path.trim() || null,
       pathways_level: form.pathways_level ? parseInt(form.pathways_level, 10) : null,
       current_project: form.current_project.trim() || null,
+      pathways_path_2: form.pathways_path_2.trim() || null,
+      pathways_level_2: form.pathways_level_2 ? parseInt(form.pathways_level_2, 10) : null,
+      join_date: form.join_date || null,
+      is_inducted: form.is_inducted,
+      mentor: form.mentor.trim() || null,
       is_active: form.is_active,
       notes: form.notes.trim() || null,
     };
@@ -193,6 +208,48 @@ export default function MembersPage() {
                 }
               />
             </Field>
+            <Field label="Second Pathways path (optional)">
+              <input
+                className="input"
+                placeholder="e.g. Visionary Communication"
+                value={form.pathways_path_2}
+                onChange={(e) =>
+                  setForm({ ...form, pathways_path_2: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Second Pathways level (1-5)">
+              <input
+                className="input"
+                type="number"
+                min={1}
+                max={5}
+                value={form.pathways_level_2}
+                onChange={(e) =>
+                  setForm({ ...form, pathways_level_2: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Join date">
+              <input
+                className="input"
+                type="date"
+                value={form.join_date}
+                onChange={(e) =>
+                  setForm({ ...form, join_date: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Mentor">
+              <input
+                className="input"
+                placeholder="Mentor's name"
+                value={form.mentor}
+                onChange={(e) =>
+                  setForm({ ...form, mentor: e.target.value })
+                }
+              />
+            </Field>
           </div>
           <Field label="Notes">
             <textarea
@@ -202,16 +259,28 @@ export default function MembersPage() {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
           </Field>
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              checked={form.is_active}
-              onChange={(e) =>
-                setForm({ ...form, is_active: e.target.checked })
-              }
-            />
-            Active member
-          </label>
+          <div className="flex flex-wrap gap-4">
+            <label className="flex items-center gap-2 text-sm text-slate-600">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(e) =>
+                  setForm({ ...form, is_active: e.target.checked })
+                }
+              />
+              Active member
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-600">
+              <input
+                type="checkbox"
+                checked={form.is_inducted}
+                onChange={(e) =>
+                  setForm({ ...form, is_inducted: e.target.checked })
+                }
+              />
+              Induction done
+            </label>
+          </div>
           <div className="flex gap-2">
             <button
               type="submit"
@@ -242,6 +311,9 @@ export default function MembersPage() {
                 <th className="px-4 py-2 font-medium">Name</th>
                 <th className="px-4 py-2 font-medium">Pathways</th>
                 <th className="px-4 py-2 font-medium">Current project</th>
+                <th className="px-4 py-2 font-medium">Join date</th>
+                <th className="px-4 py-2 font-medium">Induction</th>
+                <th className="px-4 py-2 font-medium">Mentor</th>
                 <th className="px-4 py-2 font-medium">Status</th>
                 <th className="px-4 py-2"></th>
               </tr>
@@ -262,6 +334,23 @@ export default function MembersPage() {
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     {m.current_project || "—"}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">
+                    {m.join_date || "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={
+                        m.is_inducted
+                          ? "text-green-700 bg-green-50 px-2 py-0.5 rounded text-xs"
+                          : "text-slate-500 bg-slate-100 px-2 py-0.5 rounded text-xs"
+                      }
+                    >
+                      {m.is_inducted ? "Done" : "Pending"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">
+                    {m.mentor || "—"}
                   </td>
                   <td className="px-4 py-3">
                     <span

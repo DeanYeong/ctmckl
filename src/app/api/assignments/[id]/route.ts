@@ -12,6 +12,7 @@ export async function PATCH(
   const updates: Record<string, unknown> = {};
   for (const key of [
     "member_id",
+    "external_member_id",
     "speech_title",
     "project_name",
     "is_confirmed",
